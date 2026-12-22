@@ -9,6 +9,7 @@ import { Input, Label, FieldError, Select } from "@/components/ui/input";
 import { companySchema, type CompanyInput } from "@/lib/validation/schemas";
 import { useProfiles } from "@/hooks/use-profiles";
 import type { CompanyWithRelations } from "@/types/api";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export function CompanyForm({
   open,
@@ -23,6 +24,7 @@ export function CompanyForm({
   company?: CompanyWithRelations;
   submitting?: boolean;
 }) {
+  const { t, tMsg } = useI18n();
   const { data: profilesData } = useProfiles();
   const {
     register,
@@ -45,32 +47,32 @@ export function CompanyForm({
   }, [open, company, reset]);
 
   return (
-    <Modal open={open} onClose={onClose} title={company ? "Edit company" : "New company"}>
+    <Modal open={open} onClose={onClose} title={company ? t("companies.edit") : t("companies.new")}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <Label htmlFor="name">Company name</Label>
+          <Label htmlFor="name">{t("field.companyName")}</Label>
           <Input id="name" {...register("name")} />
-          <FieldError>{errors.name?.message}</FieldError>
+          <FieldError>{tMsg(errors.name?.message)}</FieldError>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="industry">Industry</Label>
+            <Label htmlFor="industry">{t("field.industry")}</Label>
             <Input id="industry" {...register("industry")} />
           </div>
           <div>
-            <Label htmlFor="website">Website</Label>
+            <Label htmlFor="website">{t("field.website")}</Label>
             <Input id="website" {...register("website")} />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="phone">Phone</Label>
+            <Label htmlFor="phone">{t("field.phone")}</Label>
             <Input id="phone" {...register("phone")} />
           </div>
           <div>
-            <Label htmlFor="owner_id">Owner</Label>
+            <Label htmlFor="owner_id">{t("field.owner")}</Label>
             <Select id="owner_id" {...register("owner_id")}>
-              <option value="">Unassigned</option>
+              <option value="">{t("common.unassigned")}</option>
               {profilesData?.data.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.full_name}
@@ -80,15 +82,15 @@ export function CompanyForm({
           </div>
         </div>
         <div>
-          <Label htmlFor="address">Address</Label>
+          <Label htmlFor="address">{t("field.address")}</Label>
           <Input id="address" {...register("address")} />
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button type="submit" loading={submitting}>
-            {company ? "Save changes" : "Create company"}
+            {company ? t("common.saveChanges") : t("companies.create")}
           </Button>
         </div>
       </form>

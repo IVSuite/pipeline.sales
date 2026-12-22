@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 interface SearchResult {
   id: string;
@@ -26,14 +27,15 @@ const TYPE_ROUTES: Record<SearchResult["type"], string> = {
 
 export function GlobalSearch() {
   const router = useRouter();
+  const { t, tEnum } = useI18n();
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const t = setTimeout(() => setDebounced(query), 250);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setDebounced(query), 250);
+    return () => clearTimeout(timer);
   }, [query]);
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export function GlobalSearch() {
   return (
     <div ref={containerRef} className="relative w-full max-w-sm">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           value={query}
           onChange={(e) => {
@@ -69,18 +71,18 @@ export function GlobalSearch() {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          placeholder="Search leads, deals, companies…"
-          className="h-9 w-full rounded-lg border border-border bg-surface pl-9 pr-8 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          placeholder={t("search.placeholder")}
+          className="h-9 w-full rounded-lg border border-border bg-surface ps-9 pe-8 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         {isFetching && (
-          <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+          <Loader2 className="absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
         )}
       </div>
       {open && debounced.trim().length >= 2 && (
         <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-lg border border-border bg-surface shadow-lg">
           {results.length === 0 ? (
             <div className="p-4 text-sm text-muted-foreground">
-              {isFetching ? "Searching…" : "No results found."}
+              {isFetching ? t("search.searching") : t("search.noResults")}
             </div>
           ) : (
             <ul className="max-h-80 overflow-y-auto py-1">
@@ -92,7 +94,7 @@ export function GlobalSearch() {
                       setOpen(false);
                       setQuery("");
                     }}
-                    className="flex w-full flex-col items-start gap-0.5 px-4 py-2 text-left text-sm hover:bg-surface-muted"
+                    className="flex w-full flex-col items-start gap-0.5 px-4 py-2 text-start text-sm hover:bg-surface-muted"
                   >
                     <span className="flex items-center gap-2">
                       <span
@@ -101,7 +103,7 @@ export function GlobalSearch() {
                           "bg-primary/10 text-primary"
                         )}
                       >
-                        {r.type}
+                        {tEnum("entity", r.type)}
                       </span>
                       {r.label}
                     </span>

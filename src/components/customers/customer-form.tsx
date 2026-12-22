@@ -10,6 +10,7 @@ import { customerSchema, type CustomerInput } from "@/lib/validation/schemas";
 import { useProfiles } from "@/hooks/use-profiles";
 import { useResourceList } from "@/hooks/use-resource";
 import type { CustomerWithRelations, CompanyWithRelations } from "@/types/api";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export function CustomerForm({
   open,
@@ -24,6 +25,7 @@ export function CustomerForm({
   customer?: CustomerWithRelations;
   submitting?: boolean;
 }) {
+  const { t, tMsg } = useI18n();
   const { data: profilesData } = useProfiles();
   const { data: companiesData } = useResourceList<CompanyWithRelations>("companies", { pageSize: 100 });
   const {
@@ -46,29 +48,29 @@ export function CustomerForm({
   }, [open, customer, reset]);
 
   return (
-    <Modal open={open} onClose={onClose} title={customer ? "Edit customer" : "New customer"}>
+    <Modal open={open} onClose={onClose} title={customer ? t("customers.edit") : t("customers.new")}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <Label htmlFor="full_name">Full name</Label>
+          <Label htmlFor="full_name">{t("field.fullName")}</Label>
           <Input id="full_name" {...register("full_name")} />
-          <FieldError>{errors.full_name?.message}</FieldError>
+          <FieldError>{tMsg(errors.full_name?.message)}</FieldError>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("field.email")}</Label>
             <Input id="email" type="email" {...register("email")} />
-            <FieldError>{errors.email?.message}</FieldError>
+            <FieldError>{tMsg(errors.email?.message)}</FieldError>
           </div>
           <div>
-            <Label htmlFor="phone">Phone</Label>
+            <Label htmlFor="phone">{t("field.phone")}</Label>
             <Input id="phone" {...register("phone")} />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="company_id">Company</Label>
+            <Label htmlFor="company_id">{t("field.company")}</Label>
             <Select id="company_id" {...register("company_id")}>
-              <option value="">None</option>
+              <option value="">{t("common.none")}</option>
               {companiesData?.data.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -77,9 +79,9 @@ export function CustomerForm({
             </Select>
           </div>
           <div>
-            <Label htmlFor="assigned_to">Assigned to</Label>
+            <Label htmlFor="assigned_to">{t("field.assignedTo")}</Label>
             <Select id="assigned_to" {...register("assigned_to")}>
-              <option value="">Unassigned</option>
+              <option value="">{t("common.unassigned")}</option>
               {profilesData?.data.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.full_name}
@@ -90,10 +92,10 @@ export function CustomerForm({
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button type="submit" loading={submitting}>
-            {customer ? "Save changes" : "Create customer"}
+            {customer ? t("common.saveChanges") : t("customers.create")}
           </Button>
         </div>
       </form>

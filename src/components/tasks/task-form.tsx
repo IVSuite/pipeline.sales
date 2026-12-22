@@ -11,6 +11,7 @@ import { taskSchema, type TaskInput } from "@/lib/validation/schemas";
 import { useProfiles } from "@/hooks/use-profiles";
 import { PRIORITY_LEVELS, TASK_STATUSES } from "@/types/database";
 import type { TaskWithRelations } from "@/types/api";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 function toDatetimeLocal(value?: string | null) {
   if (!value) return "";
@@ -32,6 +33,7 @@ export function TaskForm({
   task?: TaskWithRelations;
   submitting?: boolean;
 }) {
+  const { t, tEnum, tMsg } = useI18n();
   const { data: profilesData } = useProfiles();
   const {
     register,
@@ -55,57 +57,57 @@ export function TaskForm({
   }, [open, task, reset]);
 
   return (
-    <Modal open={open} onClose={onClose} title={task ? "Edit task" : "New task"}>
+    <Modal open={open} onClose={onClose} title={task ? t("tasks.edit") : t("tasks.new")}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <Label htmlFor="title">Title</Label>
+          <Label htmlFor="title">{t("field.title")}</Label>
           <Input id="title" {...register("title")} />
-          <FieldError>{errors.title?.message}</FieldError>
+          <FieldError>{tMsg(errors.title?.message)}</FieldError>
         </div>
         <div>
-          <Label htmlFor="description">Description</Label>
+          <Label htmlFor="description">{t("field.description")}</Label>
           <Textarea id="description" rows={3} {...register("description")} />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="due_date">Due date</Label>
+            <Label htmlFor="due_date">{t("field.dueDate")}</Label>
             <Input id="due_date" type="datetime-local" {...register("due_date")} />
           </div>
           <div>
-            <Label htmlFor="reminder_at">Reminder</Label>
+            <Label htmlFor="reminder_at">{t("field.reminder")}</Label>
             <Input id="reminder_at" type="datetime-local" {...register("reminder_at")} />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="priority">Priority</Label>
+            <Label htmlFor="priority">{t("field.priority")}</Label>
             <Select id="priority" {...register("priority")}>
               {PRIORITY_LEVELS.map((p) => (
-                <option key={p} value={p}>{p}</option>
+                <option key={p} value={p}>{tEnum("priority", p)}</option>
               ))}
             </Select>
           </div>
           <div>
-            <Label htmlFor="status">Status</Label>
+            <Label htmlFor="status">{t("field.status")}</Label>
             <Select id="status" {...register("status")}>
               {TASK_STATUSES.map((s) => (
-                <option key={s} value={s}>{s.replace("_", " ")}</option>
+                <option key={s} value={s}>{tEnum("taskStatus", s)}</option>
               ))}
             </Select>
           </div>
         </div>
         <div>
-          <Label htmlFor="assigned_to">Assigned user</Label>
+          <Label htmlFor="assigned_to">{t("field.assignedUser")}</Label>
           <Select id="assigned_to" {...register("assigned_to")}>
-            <option value="">Unassigned</option>
+            <option value="">{t("common.unassigned")}</option>
             {profilesData?.data.map((p) => (
               <option key={p.id} value={p.id}>{p.full_name}</option>
             ))}
           </Select>
         </div>
         <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-          <Button type="submit" loading={submitting}>{task ? "Save changes" : "Create task"}</Button>
+          <Button type="button" variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
+          <Button type="submit" loading={submitting}>{task ? t("common.saveChanges") : t("tasks.create")}</Button>
         </div>
       </form>
     </Modal>

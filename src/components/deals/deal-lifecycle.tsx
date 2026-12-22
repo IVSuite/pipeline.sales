@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FileText, FolderKanban } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 interface LifecycleChain {
   quotation: { id: string; name: string; total: number; quote_number: string | null } | null;
@@ -11,22 +12,13 @@ interface LifecycleChain {
   project: { id: string; code: string; name: string; status: string } | null;
 }
 
-const PROJECT_STATUS: Record<string, string> = {
-  draft: "Draft",
-  planning: "Planning",
-  in_production: "In production",
-  installation: "Installation",
-  completed: "Completed",
-  on_hold: "On hold",
-  cancelled: "Cancelled",
-};
-
 /**
  * Quotation -> this deal -> project. The deal is the middle of one continuous
  * record: it was submitted from a Quotation Builder quotation (or entered here
  * by hand), and Closed Won turns it into a Projects project automatically.
  */
 export function DealLifecycle({ dealId, stage }: { dealId: string; stage: string }) {
+  const { t, tEnum } = useI18n();
   const { data, isError } = useQuery<LifecycleChain>({
     queryKey: ["deals", "lifecycle", dealId],
     queryFn: async () => {
@@ -45,24 +37,24 @@ export function DealLifecycle({ dealId, stage }: { dealId: string; stage: string
       <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Row
           icon={FileText}
-          label="From quotation"
+          label={t("deals.fromQuotation")}
           value={
             quotation
               ? `${quotation.name}${quotation.quote_number ? ` · ${quotation.quote_number}` : ""} · ${formatCurrency(
                   quotation.total
                 )}`
-              : "Entered in the Pipeline (no quotation)"
+              : t("deals.noQuotation")
           }
         />
         <Row
           icon={FolderKanban}
-          label="Project"
+          label={t("deals.project")}
           value={
             project
-              ? `${project.code} · ${project.name} · ${PROJECT_STATUS[project.status] ?? project.status}`
+              ? `${project.code} · ${project.name} · ${tEnum("projectStatus", project.status)}`
               : stage === "closed_won"
-                ? "Won — project not created yet (see the timeline below)"
-                : "Created automatically when this deal is Closed Won"
+                ? t("deals.wonNoProject")
+                : t("deals.projectOnWin")
           }
         />
       </CardContent>

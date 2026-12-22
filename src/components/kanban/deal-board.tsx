@@ -13,9 +13,11 @@ import { useResourceList, useResourceMutations, type ListResponse } from "@/hook
 import { DEAL_STAGES } from "@/types/database";
 import type { DealWithRelations } from "@/types/api";
 import type { DealInput } from "@/lib/validation/schemas";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export function DealBoard() {
   const queryClient = useQueryClient();
+  const { t, tEnum } = useI18n();
   const { data, isLoading } = useResourceList<DealWithRelations>("deals", { pageSize: "all" });
   const { create } = useResourceMutations("deals", ["leads"]);
   const [activeDeal, setActiveDeal] = useState<DealWithRelations | null>(null);
@@ -67,10 +69,10 @@ export function DealBoard() {
         body: JSON.stringify({ stage: newStage }),
       });
       if (!res.ok) throw new Error("Failed to update stage");
-      toast.success(`Moved to ${DEAL_STAGES.find((s) => s.value === newStage)?.label}`);
+      toast.success(t("deals.movedTo", { stage: tEnum("stage", newStage) }));
     } catch {
       previous.forEach(([key, value]) => queryClient.setQueryData(key, value));
-      toast.error("Failed to move deal — reverted");
+      toast.error(t("deals.moveFailed"));
     } finally {
       queryClient.invalidateQueries({ queryKey: ["deals"] });
       // A stage change can change a linked lead's deal stats — refresh Leads too.
@@ -86,8 +88,8 @@ export function DealBoard() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold">Sales Pipeline</h1>
-          <p className="text-sm text-muted-foreground">Drag deals between stages to update them instantly.</p>
+          <h1 className="text-xl font-semibold">{t("deals.title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("deals.subtitle")}</p>
         </div>
         <Button
           onClick={() => {
@@ -95,17 +97,17 @@ export function DealBoard() {
             setFormOpen(true);
           }}
         >
-          <Plus className="h-4 w-4" /> New deal
+          <Plus className="h-4 w-4" /> {t("deals.new")}
         </Button>
       </div>
 
       {isLoading ? (
-        <div className="text-sm text-muted-foreground">Loading pipeline…</div>
+        <div className="text-sm text-muted-foreground">{t("deals.loading")}</div>
       ) : (
         <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
           <div className="flex gap-4 overflow-x-auto pb-4">
             {DEAL_STAGES.map((s) => (
-              <KanbanColumn key={s.value} stage={s.value} label={s.label} deals={dealsByStage[s.value] ?? []} />
+              <KanbanColumn key={s.value} stage={s.value} label={tEnum("stage", s.value)} deals={dealsByStage[s.value] ?? []} />
             ))}
           </div>
           <DragOverlay>{activeDeal && <DealCard deal={activeDeal} />}</DragOverlay>

@@ -16,9 +16,11 @@ import { useResourceList, useResourceMutations } from "@/hooks/use-resource";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import type { CompanyWithRelations } from "@/types/api";
 import type { CompanyInput } from "@/lib/validation/schemas";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export default function CompaniesPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 300);
   const [page, setPage] = useState(1);
@@ -40,15 +42,15 @@ export default function CompaniesPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- columns mix value types (string, joined objects)
   const columns = useMemo<ColumnDef<CompanyWithRelations, any>[]>(
     () => [
-      { accessorKey: "name", header: "Name", meta: { sortKey: "name" } },
-      { accessorKey: "industry", header: "Industry", cell: (c) => c.getValue() || "—" },
+      { accessorKey: "name", header: t("field.name"), meta: { sortKey: "name" } },
+      { accessorKey: "industry", header: t("field.industry"), cell: (c) => c.getValue() || "—" },
       {
         id: "owner",
-        header: "Owner",
+        header: t("field.owner"),
         cell: ({ row }) => row.original.owner?.full_name ?? "—",
       },
-      { accessorKey: "phone", header: "Phone", cell: (c) => c.getValue() || "—" },
-      { accessorKey: "address", header: "Address", cell: (c) => c.getValue() || "—" },
+      { accessorKey: "phone", header: t("field.phone"), cell: (c) => c.getValue() || "—" },
+      { accessorKey: "address", header: t("field.address"), cell: (c) => c.getValue() || "—" },
       {
         id: "actions",
         header: "",
@@ -60,14 +62,14 @@ export default function CompaniesPage() {
                 setFormOpen(true);
               }}
               className="rounded-md p-1.5 text-muted-foreground hover:bg-surface-muted hover:text-foreground"
-              aria-label="Edit"
+              aria-label={t("common.edit")}
             >
               <Pencil className="h-4 w-4" />
             </button>
             <button
               onClick={() => setDeleting(row.original)}
               className="rounded-md p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
-              aria-label="Delete"
+              aria-label={t("common.delete")}
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -75,7 +77,7 @@ export default function CompaniesPage() {
         ),
       },
     ],
-    []
+    [t]
   );
 
   function handleSortChange(key: string) {
@@ -102,12 +104,12 @@ export default function CompaniesPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold">Companies</h1>
-          <p className="text-sm text-muted-foreground">Accounts your team is working with.</p>
+          <h1 className="text-xl font-semibold">{t("companies.title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("companies.subtitle")}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={() => setImportOpen(true)}>
-            <Upload className="h-4 w-4" /> Import data
+            <Upload className="h-4 w-4" /> {t("common.importData")}
           </Button>
           <Button
             onClick={() => {
@@ -115,7 +117,7 @@ export default function CompaniesPage() {
               setFormOpen(true);
             }}
           >
-            <Plus className="h-4 w-4" /> New company
+            <Plus className="h-4 w-4" /> {t("companies.new")}
           </Button>
         </div>
       </div>
@@ -123,15 +125,15 @@ export default function CompaniesPage() {
       <Card>
         <div className="flex items-center gap-3 border-b border-border p-4">
           <div className="relative max-w-xs flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search companies…"
-              className="pl-9"
+              placeholder={t("companies.search")}
+              className="ps-9"
             />
           </div>
         </div>
@@ -139,7 +141,7 @@ export default function CompaniesPage() {
           columns={columns}
           data={data?.data ?? []}
           isLoading={isLoading}
-          emptyMessage="No companies yet. Create your first one."
+          emptyMessage={t("companies.empty")}
           sortBy={sortBy}
           sortOrder={sortOrder}
           onSortChange={handleSortChange}
@@ -166,8 +168,8 @@ export default function CompaniesPage() {
         onConfirm={() => {
           if (deleting) remove.mutate(deleting.id, { onSuccess: () => setDeleting(undefined) });
         }}
-        title="Delete company"
-        description={`Are you sure you want to delete "${deleting?.name}"? This cannot be undone.`}
+        title={t("companies.delete")}
+        description={t("common.deleteConfirm", { name: deleting?.name ?? "" })}
         loading={remove.isPending}
       />
     </div>

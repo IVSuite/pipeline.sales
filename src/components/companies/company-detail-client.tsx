@@ -11,9 +11,11 @@ import { EntityTimeline } from "@/components/shared/entity-timeline";
 import { useResourceOne, useResourceMutations } from "@/hooks/use-resource";
 import type { CompanyWithRelations } from "@/types/api";
 import type { CompanyInput } from "@/lib/validation/schemas";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export function CompanyDetailClient({ id }: { id: string }) {
   const router = useRouter();
+  const { t } = useI18n();
   const [formOpen, setFormOpen] = useState(false);
   const { data: company, isLoading } = useResourceOne<CompanyWithRelations>("companies", id);
   const { update } = useResourceMutations("companies");
@@ -33,25 +35,25 @@ export function CompanyDetailClient({ id }: { id: string }) {
         onClick={() => router.push("/companies")}
         className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Back to companies
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {t("companies.back")}
       </button>
 
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-xl font-semibold">{company.name}</h1>
-          <p className="text-sm text-muted-foreground">{company.industry || "No industry set"}</p>
+          <p className="text-sm text-muted-foreground">{company.industry || t("companies.noIndustry")}</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => setFormOpen(true)}>
-          <Pencil className="h-4 w-4" /> Edit
+          <Pencil className="h-4 w-4" /> {t("common.edit")}
         </Button>
       </div>
 
       <Card>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <InfoRow icon={Globe} label="Website" value={company.website} />
-          <InfoRow icon={Phone} label="Phone" value={company.phone} />
-          <InfoRow icon={MapPin} label="Address" value={company.address} />
-          <InfoRow icon={Pencil} label="Owner" value={company.owner?.full_name} />
+          <InfoRow icon={Globe} label={t("field.website")} value={company.website} />
+          <InfoRow icon={Phone} label={t("field.phone")} value={company.phone} />
+          <InfoRow icon={MapPin} label={t("field.address")} value={company.address} />
+          <InfoRow icon={Pencil} label={t("field.owner")} value={company.owner?.full_name} />
         </CardContent>
       </Card>
 
