@@ -12,9 +12,11 @@ import { useResourceOne, useResourceMutations } from "@/hooks/use-resource";
 import { formatDate } from "@/lib/utils";
 import type { CustomerWithRelations } from "@/types/api";
 import type { CustomerInput } from "@/lib/validation/schemas";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export function CustomerDetailClient({ id }: { id: string }) {
   const router = useRouter();
+  const { t } = useI18n();
   const [formOpen, setFormOpen] = useState(false);
   const { data: customer, isLoading } = useResourceOne<CustomerWithRelations>("customers", id);
   const { update } = useResourceMutations("customers");
@@ -34,25 +36,25 @@ export function CustomerDetailClient({ id }: { id: string }) {
         onClick={() => router.push("/customers")}
         className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Back to customers
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {t("customers.back")}
       </button>
 
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-xl font-semibold">{customer.full_name}</h1>
-          <p className="text-sm text-muted-foreground">Customer since {formatDate(customer.created_at)}</p>
+          <p className="text-sm text-muted-foreground">{t("customers.since", { date: formatDate(customer.created_at) })}</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => setFormOpen(true)}>
-          <Pencil className="h-4 w-4" /> Edit
+          <Pencil className="h-4 w-4" /> {t("common.edit")}
         </Button>
       </div>
 
       <Card>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <InfoRow icon={Mail} label="Email" value={customer.email} />
-          <InfoRow icon={Phone} label="Phone" value={customer.phone} />
-          <InfoRow icon={Building2} label="Company" value={customer.company?.name} />
-          <InfoRow icon={Pencil} label="Assigned to" value={customer.assignee?.full_name} />
+          <InfoRow icon={Mail} label={t("field.email")} value={customer.email} />
+          <InfoRow icon={Phone} label={t("field.phone")} value={customer.phone} />
+          <InfoRow icon={Building2} label={t("field.company")} value={customer.company?.name} />
+          <InfoRow icon={Pencil} label={t("field.assignedTo")} value={customer.assignee?.full_name} />
         </CardContent>
       </Card>
 

@@ -15,23 +15,26 @@ import {
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { BrandMark } from "@/components/shared/brand-mark";
+import { useI18n } from "@/lib/i18n/language-provider";
+import type { TKey } from "@/lib/i18n/dictionaries";
 
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/leads", label: "Leads", icon: Users },
-  { href: "/customers", label: "Customers", icon: Contact },
-  { href: "/companies", label: "Companies", icon: Building2 },
-  { href: "/deals", label: "Pipeline", icon: KanbanSquare },
-  { href: "/tasks", label: "Tasks", icon: CheckSquare },
+const NAV_ITEMS: { href: string; label: TKey; icon: React.ElementType }[] = [
+  { href: "/dashboard", label: "nav.dashboard", icon: LayoutDashboard },
+  { href: "/leads", label: "nav.leads", icon: Users },
+  { href: "/customers", label: "nav.customers", icon: Contact },
+  { href: "/companies", label: "nav.companies", icon: Building2 },
+  { href: "/deals", label: "nav.pipeline", icon: KanbanSquare },
+  { href: "/tasks", label: "nav.tasks", icon: CheckSquare },
 ];
 
 export function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; onClose: () => void }) {
   const pathname = usePathname();
   const profile = useCurrentUser();
+  const { t, tEnum } = useI18n();
 
   const items = [
     ...NAV_ITEMS,
-    ...(profile.role === "admin" ? [{ href: "/settings", label: "Settings", icon: Settings }] : []),
+    ...(profile.role === "admin" ? [{ href: "/settings", label: "nav.settings" as TKey, icon: Settings }] : []),
   ];
 
   return (
@@ -41,15 +44,15 @@ export function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; onClose:
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-surface transition-transform lg:static lg:translate-x-0",
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
+          "fixed inset-y-0 start-0 z-50 flex w-64 flex-col border-e border-border bg-surface transition-transform lg:static lg:translate-x-0",
+          mobileOpen ? "translate-x-0" : "-translate-x-full rtl:max-lg:translate-x-full"
         )}
       >
         <div className="flex h-16 items-center justify-between px-5">
           <Link href="/dashboard">
             <BrandMark layout="inline" size="sm" />
           </Link>
-          <button className="lg:hidden" onClick={onClose} aria-label="Close menu">
+          <button className="lg:hidden" onClick={onClose} aria-label={t("nav.closeMenu")}>
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -69,14 +72,14 @@ export function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; onClose:
                 )}
               >
                 <item.icon className="h-4 w-4" />
-                {item.label}
+                {t(item.label)}
               </Link>
             );
           })}
         </nav>
         <div className="border-t border-border p-4 text-xs text-muted-foreground">
-          Signed in as <span className="font-medium text-foreground">{profile.full_name}</span>
-          <div className="mt-0.5 capitalize">{profile.role.replace("_", " ")}</div>
+          {t("nav.signedInAs")} <span className="font-medium text-foreground">{profile.full_name}</span>
+          <div className="mt-0.5">{tEnum("role", profile.role)}</div>
         </div>
       </aside>
     </>

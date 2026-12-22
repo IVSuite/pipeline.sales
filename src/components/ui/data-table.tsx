@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { TableSkeleton } from "./skeleton";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export interface DataTableProps<T> {
   // Columns intentionally mix value types (string, number, joined objects) per table,
@@ -27,12 +28,13 @@ export function DataTable<T>({
   columns,
   data,
   isLoading,
-  emptyMessage = "No records found.",
+  emptyMessage,
   sortBy,
   sortOrder,
   onSortChange,
   onRowClick,
 }: DataTableProps<T>) {
+  const { t } = useI18n();
   const table = useReactTable({
     data,
     columns,
@@ -42,7 +44,7 @@ export function DataTable<T>({
   if (isLoading) return <TableSkeleton />;
 
   if (data.length === 0) {
-    return <div className="p-10 text-center text-sm text-muted-foreground">{emptyMessage}</div>;
+    return <div className="p-10 text-center text-sm text-muted-foreground">{emptyMessage ?? t("common.noRecords")}</div>;
   }
 
   return (
@@ -58,7 +60,7 @@ export function DataTable<T>({
                 return (
                   <th
                     key={header.id}
-                    className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                    className="whitespace-nowrap px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                   >
                     {header.isPlaceholder ? null : isSortable ? (
                       <button
@@ -117,11 +119,12 @@ export function Pagination({
   totalPages: number;
   onPageChange: (page: number) => void;
 }) {
+  const { t } = useI18n();
   if (totalPages <= 1) return null;
   return (
     <div className="flex items-center justify-between border-t border-border px-4 py-3 text-sm">
       <span className="text-muted-foreground">
-        Page {page} of {totalPages}
+        {t("common.pageOf", { page, total: totalPages })}
       </span>
       <div className="flex gap-2">
         <button
@@ -129,14 +132,14 @@ export function Pagination({
           onClick={() => onPageChange(page - 1)}
           className="rounded-md border border-border px-3 py-1 disabled:opacity-40"
         >
-          Previous
+          {t("common.previous")}
         </button>
         <button
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
           className="rounded-md border border-border px-3 py-1 disabled:opacity-40"
         >
-          Next
+          {t("common.next")}
         </button>
       </div>
     </div>

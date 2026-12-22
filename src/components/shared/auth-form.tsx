@@ -28,6 +28,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input, Label, FieldError } from "@/components/ui/input";
 import { BrandMark, BrandDivider } from "@/components/shared/brand-mark";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 const loginSchema = z.object({
   email: z.string().email("Enter a valid email"),
@@ -38,6 +39,7 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
+  const { t, tMsg } = useI18n();
   const {
     register,
     handleSubmit,
@@ -58,24 +60,24 @@ export function LoginForm() {
   }
 
   return (
-    <AuthCard title="Welcome back" subtitle="Sign in with your IV Suite account">
+    <AuthCard title={t("auth.welcome")} subtitle={t("auth.subtitle")}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" placeholder="you@company.com" {...register("email")} />
-          <FieldError>{errors.email?.message}</FieldError>
+          <Label htmlFor="email">{t("field.email")}</Label>
+          <Input id="email" type="email" placeholder={t("auth.emailPlaceholder")} dir="ltr" {...register("email")} />
+          <FieldError>{tMsg(errors.email?.message)}</FieldError>
         </div>
         <div>
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t("field.password")}</Label>
           <Input id="password" type="password" placeholder="••••••••" {...register("password")} />
-          <FieldError>{errors.password?.message}</FieldError>
+          <FieldError>{tMsg(errors.password?.message)}</FieldError>
         </div>
         <Button type="submit" className="w-full" loading={loading}>
-          Sign in
+          {t("auth.signIn")}
         </Button>
       </form>
       <p className="mt-4 text-center text-sm text-muted-foreground">
-        Accounts are created in IV Suite. Ask an administrator for access.
+        {t("auth.accountsInSuite")}
       </p>
     </AuthCard>
   );

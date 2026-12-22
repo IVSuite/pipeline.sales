@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export function Modal({
   open,
@@ -18,6 +19,7 @@ export function Modal({
   children: React.ReactNode;
   size?: "sm" | "md" | "lg";
 }) {
+  const { t } = useI18n();
   useEffect(() => {
     if (!open) return;
     document.body.style.overflow = "hidden";
@@ -55,7 +57,7 @@ export function Modal({
           <h2 className="text-base font-semibold text-foreground">{title}</h2>
           <button
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("common.close")}
             className="rounded-md p-1 text-muted-foreground hover:bg-surface-muted hover:text-foreground"
           >
             <X className="h-4 w-4" />
@@ -74,7 +76,7 @@ export function ConfirmDialog({
   onConfirm,
   title,
   description,
-  confirmLabel = "Delete",
+  confirmLabel,
   loading,
 }: {
   open: boolean;
@@ -85,6 +87,7 @@ export function ConfirmDialog({
   confirmLabel?: string;
   loading?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <Modal open={open} onClose={onClose} title={title} size="sm">
       <p className="text-sm text-muted-foreground">{description}</p>
@@ -93,14 +96,14 @@ export function ConfirmDialog({
           onClick={onClose}
           className="h-9 rounded-lg border border-border px-4 text-sm font-medium hover:bg-surface-muted"
         >
-          Cancel
+          {t("common.cancel")}
         </button>
         <button
           onClick={onConfirm}
           disabled={loading}
           className="h-9 rounded-lg bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
         >
-          {loading ? "Deleting…" : confirmLabel}
+          {loading ? t("common.deleting") : (confirmLabel ?? t("common.delete"))}
         </button>
       </div>
     </Modal>

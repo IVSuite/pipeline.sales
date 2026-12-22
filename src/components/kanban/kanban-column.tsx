@@ -5,6 +5,7 @@ import { cn, formatCurrency } from "@/lib/utils";
 import { DealCard } from "./deal-card";
 import type { DealWithRelations } from "@/types/api";
 import type { DealStage } from "@/types/database";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export function KanbanColumn({
   stage,
@@ -15,6 +16,7 @@ export function KanbanColumn({
   label: string;
   deals: DealWithRelations[];
 }) {
+  const { t } = useI18n();
   const { setNodeRef, isOver } = useDroppable({ id: stage });
   const total = deals.reduce((sum, d) => sum + Number(d.value), 0);
 
@@ -37,7 +39,7 @@ export function KanbanColumn({
         ))}
         {deals.length === 0 && (
           <div className="flex flex-1 items-center justify-center py-8 text-xs text-muted-foreground">
-            Drop deals here
+            {t("deals.dropHere")}
           </div>
         )}
       </div>

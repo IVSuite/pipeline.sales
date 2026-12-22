@@ -12,6 +12,7 @@ import { useProfiles } from "@/hooks/use-profiles";
 import { useResourceList } from "@/hooks/use-resource";
 import { DEAL_STAGES } from "@/types/database";
 import type { DealWithRelations, CompanyWithRelations, LeadWithRelations, CustomerWithRelations } from "@/types/api";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export function DealForm({
   open,
@@ -28,6 +29,7 @@ export function DealForm({
   defaultStage?: string;
   submitting?: boolean;
 }) {
+  const { t, tEnum, tMsg } = useI18n();
   const { data: profilesData } = useProfiles();
   const { data: companiesData } = useResourceList<CompanyWithRelations>("companies", { pageSize: 100 });
   const { data: leadsData } = useResourceList<LeadWithRelations>("leads", { pageSize: 100 });
@@ -55,42 +57,42 @@ export function DealForm({
   }, [open, deal, defaultStage, reset]);
 
   return (
-    <Modal open={open} onClose={onClose} title={deal ? "Edit deal" : "New deal"} size="lg">
+    <Modal open={open} onClose={onClose} title={deal ? t("deals.edit") : t("deals.new")} size="lg">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <Label htmlFor="title">Deal title</Label>
+          <Label htmlFor="title">{t("field.dealTitle")}</Label>
           <Input id="title" {...register("title")} />
-          <FieldError>{errors.title?.message}</FieldError>
+          <FieldError>{tMsg(errors.title?.message)}</FieldError>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="company_id">Company</Label>
+            <Label htmlFor="company_id">{t("field.company")}</Label>
             <Select id="company_id" {...register("company_id")}>
-              <option value="">None</option>
+              <option value="">{t("common.none")}</option>
               {companiesData?.data.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </Select>
           </div>
           <div>
-            <Label htmlFor="value">Value (LE)</Label>
+            <Label htmlFor="value">{t("field.valueLe")}</Label>
             <Input id="value" type="number" min={0} step="0.01" {...register("value")} />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="lead_id">Linked lead</Label>
+            <Label htmlFor="lead_id">{t("field.linkedLead")}</Label>
             <Select id="lead_id" {...register("lead_id")}>
-              <option value="">None</option>
+              <option value="">{t("common.none")}</option>
               {leadsData?.data.map((l) => (
                 <option key={l.id} value={l.id}>{l.full_name}</option>
               ))}
             </Select>
           </div>
           <div>
-            <Label htmlFor="customer_id">Linked customer</Label>
+            <Label htmlFor="customer_id">{t("field.linkedCustomer")}</Label>
             <Select id="customer_id" {...register("customer_id")}>
-              <option value="">None</option>
+              <option value="">{t("common.none")}</option>
               {customersData?.data.map((c) => (
                 <option key={c.id} value={c.id}>{c.full_name}</option>
               ))}
@@ -99,17 +101,17 @@ export function DealForm({
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="stage">Stage</Label>
+            <Label htmlFor="stage">{t("field.stage")}</Label>
             <Select id="stage" {...register("stage")}>
               {DEAL_STAGES.map((s) => (
-                <option key={s.value} value={s.value}>{s.label}</option>
+                <option key={s.value} value={s.value}>{tEnum("stage", s.value)}</option>
               ))}
             </Select>
           </div>
           <div>
-            <Label htmlFor="owner_id">Owner</Label>
+            <Label htmlFor="owner_id">{t("field.owner")}</Label>
             <Select id="owner_id" {...register("owner_id")}>
-              <option value="">Unassigned</option>
+              <option value="">{t("common.unassigned")}</option>
               {profilesData?.data.map((p) => (
                 <option key={p.id} value={p.id}>{p.full_name}</option>
               ))}
@@ -117,12 +119,12 @@ export function DealForm({
           </div>
         </div>
         <div>
-          <Label htmlFor="expected_close_date">Expected close date</Label>
+          <Label htmlFor="expected_close_date">{t("field.expectedCloseDate")}</Label>
           <Input id="expected_close_date" type="date" {...register("expected_close_date")} />
         </div>
         <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-          <Button type="submit" loading={submitting}>{deal ? "Save changes" : "Create deal"}</Button>
+          <Button type="button" variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
+          <Button type="submit" loading={submitting}>{deal ? t("common.saveChanges") : t("deals.create")}</Button>
         </div>
       </form>
     </Modal>

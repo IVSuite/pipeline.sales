@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 const MARK_SIZE = { sm: "text-lg", md: "text-2xl", lg: "text-5xl" };
 
@@ -11,6 +14,7 @@ export function BrandMark({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
+  const { t, lang } = useI18n();
   return (
     <div
       className={cn(
@@ -25,15 +29,22 @@ export function BrandMark({
         className={cn(
           "font-medium uppercase text-muted-foreground",
           layout === "inline"
-            ? "border-l border-border pl-2.5 text-[10px] leading-tight tracking-[0.15em]"
-            : "mt-3 text-[10px] tracking-[0.3em]"
+            ? "border-s border-border ps-2.5 text-[10px] leading-tight"
+            : "mt-3 text-[10px]",
+          // Letter-spacing breaks Arabic's joined script, so only track Latin text.
+          lang === "ar" ? "text-xs" : layout === "inline" ? "tracking-[0.15em]" : "tracking-[0.3em]"
         )}
       >
-        Sales Pipeline
+        {t("brand.product")}
       </span>
       {layout === "stacked" && (
-        <span className="mt-2 text-[9px] uppercase tracking-[0.18em] text-muted-foreground/80">
-          4th Generation Craft, Powered by Industry 4.0
+        <span
+          className={cn(
+            "mt-2 uppercase text-muted-foreground/80",
+            lang === "ar" ? "text-[11px]" : "text-[9px] tracking-[0.18em]"
+          )}
+        >
+          {t("brand.tagline")}
         </span>
       )}
     </div>

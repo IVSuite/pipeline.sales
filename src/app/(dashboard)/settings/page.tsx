@@ -8,9 +8,11 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { useProfiles } from "@/hooks/use-profiles";
 import { USER_ROLES } from "@/types/database";
 import { initials } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export default function SettingsPage() {
   const currentUser = useCurrentUser();
+  const { t, tEnum } = useI18n();
   const { data } = useProfiles();
   const queryClient = useQueryClient();
 
@@ -21,30 +23,30 @@ export default function SettingsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ role }),
       }).then(async (res) => {
-        if (!res.ok) throw new Error((await res.json()).error || "Failed to update role");
+        if (!res.ok) throw new Error((await res.json()).error || t("settings.roleFailed"));
         return res.json();
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profiles"] });
-      toast.success("Role updated");
+      toast.success(t("settings.roleUpdated"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
   if (currentUser.role !== "admin") {
-    return <p className="text-sm text-muted-foreground">You don&apos;t have access to this page.</p>;
+    return <p className="text-sm text-muted-foreground">{t("settings.noAccess")}</p>;
   }
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="text-xl font-semibold">Team & Roles</h1>
-        <p className="text-sm text-muted-foreground">Manage what each teammate can access.</p>
+        <h1 className="text-xl font-semibold">{t("settings.title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("settings.subtitle")}</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Users</CardTitle>
+          <CardTitle>{t("settings.users")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {data?.data.map((p) => (
@@ -66,7 +68,7 @@ export default function SettingsPage() {
               >
                 {USER_ROLES.map((r) => (
                   <option key={r} value={r}>
-                    {r.replace("_", " ")}
+                    {tEnum("role", r)}
                   </option>
                 ))}
               </Select>

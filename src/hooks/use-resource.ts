@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export interface ListResponse<T> {
   data: T[];
@@ -46,6 +47,10 @@ export function useResourceOne<T>(resource: string, id: string | undefined) {
 
 export function useResourceMutations(resource: string, relatedKeys: string[] = []) {
   const queryClient = useQueryClient();
+  const { t } = useI18n();
+  // Server error text is passed through as-is; only the generic fallback is ours.
+  const showError = (e: Error) =>
+    toast.error(e.message === "Request failed" ? t("toast.requestFailed") : e.message);
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: [resource] });
     // Also refresh related lists whose derived data depends on this resource
@@ -58,9 +63,9 @@ export function useResourceMutations(resource: string, relatedKeys: string[] = [
       fetchJson(`/api/${resource}`, { method: "POST", body: JSON.stringify(body) }),
     onSuccess: () => {
       invalidate();
-      toast.success("Created successfully");
+      toast.success(t("toast.created"));
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: showError,
   });
 
   const update = useMutation({
@@ -68,18 +73,18 @@ export function useResourceMutations(resource: string, relatedKeys: string[] = [
       fetchJson(`/api/${resource}/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
     onSuccess: () => {
       invalidate();
-      toast.success("Updated successfully");
+      toast.success(t("toast.updated"));
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: showError,
   });
 
   const remove = useMutation({
     mutationFn: (id: string) => fetchJson(`/api/${resource}/${id}`, { method: "DELETE" }),
     onSuccess: () => {
       invalidate();
-      toast.success("Deleted successfully");
+      toast.success(t("toast.deleted"));
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: showError,
   });
 
   return { create, update, remove, invalidate };

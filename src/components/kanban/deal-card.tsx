@@ -9,9 +9,11 @@ import { ConfirmDialog } from "@/components/ui/modal";
 import { useResourceMutations } from "@/hooks/use-resource";
 import { formatCurrency, formatDate, initials } from "@/lib/utils";
 import type { DealWithRelations } from "@/types/api";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export function DealCard({ deal }: { deal: DealWithRelations }) {
   const router = useRouter();
+  const { t } = useI18n();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const { remove } = useResourceMutations("deals", ["leads"]);
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
@@ -35,20 +37,20 @@ export function DealCard({ deal }: { deal: DealWithRelations }) {
         }`}
       >
         <button
-          aria-label="Delete deal"
+          aria-label={t("deals.delete")}
           onClick={(e) => {
             e.stopPropagation();
             setDeleteOpen(true);
           }}
           onPointerDown={(e) => e.stopPropagation()}
-          className="absolute right-2 top-2 hidden rounded p-1 text-muted-foreground hover:bg-red-50 hover:text-red-600 group-hover:block dark:hover:bg-red-950"
+          className="absolute end-2 top-2 hidden rounded p-1 text-muted-foreground hover:bg-red-50 hover:text-red-600 group-hover:block dark:hover:bg-red-950"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
-        <p className="pr-6 font-medium leading-snug">{deal.title}</p>
+        <p className="pe-6 font-medium leading-snug">{deal.title}</p>
         {deal.quotation_project_id && (
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground" title="Submitted from the Quotation Builder">
-            <FileText className="h-3 w-3" /> From quotation
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground" title={t("deals.fromQuotationTitle")}>
+            <FileText className="h-3 w-3" /> {t("deals.fromQuotation")}
           </p>
         )}
         {deal.company && (
@@ -76,8 +78,8 @@ export function DealCard({ deal }: { deal: DealWithRelations }) {
       <ConfirmDialog
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        title="Delete deal"
-        description={`Are you sure you want to delete "${deal.title}"? This cannot be undone.`}
+        title={t("deals.delete")}
+        description={t("common.deleteConfirm", { name: deal.title })}
         loading={remove.isPending}
         onConfirm={() =>
           remove.mutate(deal.id, { onSuccess: () => setDeleteOpen(false) })

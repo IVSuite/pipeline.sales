@@ -13,12 +13,13 @@ import { EntityTimeline } from "@/components/shared/entity-timeline";
 import { DealLifecycle } from "./deal-lifecycle";
 import { useResourceOne, useResourceMutations } from "@/hooks/use-resource";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { DEAL_STAGES } from "@/types/database";
 import type { DealWithRelations } from "@/types/api";
 import type { DealInput } from "@/lib/validation/schemas";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export function DealDetailClient({ id }: { id: string }) {
   const router = useRouter();
+  const { t, tEnum } = useI18n();
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const { data: deal, isLoading } = useResourceOne<DealWithRelations>("deals", id);
@@ -33,7 +34,7 @@ export function DealDetailClient({ id }: { id: string }) {
     );
   }
 
-  const stageLabel = DEAL_STAGES.find((s) => s.value === deal.stage)?.label ?? deal.stage;
+  const stageLabel = tEnum("stage", deal.stage);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -41,7 +42,7 @@ export function DealDetailClient({ id }: { id: string }) {
         onClick={() => router.push("/deals")}
         className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Back to pipeline
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {t("deals.back")}
       </button>
 
       <div className="flex items-start justify-between">
@@ -53,7 +54,7 @@ export function DealDetailClient({ id }: { id: string }) {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setFormOpen(true)}>
-            <Pencil className="h-4 w-4" /> Edit
+            <Pencil className="h-4 w-4" /> {t("common.edit")}
           </Button>
           <Button
             variant="outline"
@@ -61,19 +62,19 @@ export function DealDetailClient({ id }: { id: string }) {
             className="border-red-300 text-red-600 hover:bg-red-50 dark:border-red-900 dark:hover:bg-red-950"
             onClick={() => setDeleteOpen(true)}
           >
-            <Trash2 className="h-4 w-4" /> Delete
+            <Trash2 className="h-4 w-4" /> {t("common.delete")}
           </Button>
         </div>
       </div>
 
       <Card>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <InfoRow icon={DollarSign} label="Value" value={formatCurrency(deal.value)} />
-          <InfoRow icon={Building2} label="Company" value={deal.company?.name} />
-          <InfoRow icon={CalendarClock} label="Expected close" value={formatDate(deal.expected_close_date)} />
-          <InfoRow icon={Pencil} label="Owner" value={deal.owner?.full_name} />
-          <InfoRow icon={Pencil} label="Linked lead" value={deal.lead?.full_name} />
-          <InfoRow icon={Pencil} label="Linked customer" value={deal.customer?.full_name} />
+          <InfoRow icon={DollarSign} label={t("field.value")} value={formatCurrency(deal.value)} />
+          <InfoRow icon={Building2} label={t("field.company")} value={deal.company?.name} />
+          <InfoRow icon={CalendarClock} label={t("field.expectedClose")} value={formatDate(deal.expected_close_date)} />
+          <InfoRow icon={Pencil} label={t("field.owner")} value={deal.owner?.full_name} />
+          <InfoRow icon={Pencil} label={t("field.linkedLead")} value={deal.lead?.full_name} />
+          <InfoRow icon={Pencil} label={t("field.linkedCustomer")} value={deal.customer?.full_name} />
         </CardContent>
       </Card>
 
@@ -94,8 +95,8 @@ export function DealDetailClient({ id }: { id: string }) {
       <ConfirmDialog
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        title="Delete deal"
-        description={`Are you sure you want to delete "${deal.title}"? This cannot be undone.`}
+        title={t("deals.delete")}
+        description={t("common.deleteConfirm", { name: deal.title })}
         loading={remove.isPending}
         onConfirm={() =>
           remove.mutate(deal.id, {

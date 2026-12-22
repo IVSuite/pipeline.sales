@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/utils";
 import type { EntityType, ActivityType } from "@/types/database";
 import type { NoteWithAuthor, ActivityWithCreator } from "@/types/api";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 const ACTIVITY_ICON: Record<ActivityType, React.ElementType> = {
   note: FileText,
@@ -20,14 +21,11 @@ const ACTIVITY_ICON: Record<ActivityType, React.ElementType> = {
   attachment: Paperclip,
 };
 
-const LOGGABLE_TYPES: { value: ActivityType; label: string }[] = [
-  { value: "email", label: "Email" },
-  { value: "call", label: "Call" },
-  { value: "meeting", label: "Meeting" },
-];
+const LOGGABLE_TYPES: ActivityType[] = ["email", "call", "meeting"];
 
 export function EntityTimeline({ entityType, entityId }: { entityType: EntityType; entityId: string }) {
   const queryClient = useQueryClient();
+  const { t, tEnum } = useI18n();
   const [noteBody, setNoteBody] = useState("");
   const [logType, setLogType] = useState<ActivityType>("call");
   const [logBody, setLogBody] = useState("");
@@ -62,11 +60,11 @@ export function EntityTimeline({ entityType, entityId }: { entityType: EntityTyp
     });
     setSubmitting(false);
     if (!res.ok) {
-      toast.error("Failed to add note");
+      toast.error(t("timeline.noteFailed"));
       return;
     }
     setNoteBody("");
-    toast.success("Note added");
+    toast.success(t("timeline.noteAdded"));
     invalidateAll();
   }
 
@@ -80,18 +78,18 @@ export function EntityTimeline({ entityType, entityId }: { entityType: EntityTyp
     });
     setSubmitting(false);
     if (!res.ok) {
-      toast.error("Failed to log activity");
+      toast.error(t("timeline.activityFailed"));
       return;
     }
     setLogBody("");
-    toast.success("Activity logged");
+    toast.success(t("timeline.activityLogged"));
     invalidateAll();
   }
 
   async function deleteNote(id: string) {
     const res = await fetch(`/api/notes/${id}`, { method: "DELETE" });
     if (!res.ok) {
-      toast.error("Failed to delete note");
+      toast.error(t("timeline.deleteNoteFailed"));
       return;
     }
     invalidateAll();
@@ -109,16 +107,16 @@ export function EntityTimeline({ entityType, entityId }: { entityType: EntityTyp
     <div className="space-y-4">
       <Card>
         <CardContent className="space-y-3">
-          <p className="text-sm font-medium">Add a note</p>
+          <p className="text-sm font-medium">{t("timeline.addNote")}</p>
           <Textarea
             rows={3}
             value={noteBody}
             onChange={(e) => setNoteBody(e.target.value)}
-            placeholder="Write a note…"
+            placeholder={t("timeline.writeNote")}
           />
           <div className="flex justify-end">
             <Button size="sm" onClick={submitNote} loading={submitting} disabled={!noteBody.trim()}>
-              Add note
+              {t("timeline.addNoteButton")}
             </Button>
           </div>
         </CardContent>
@@ -126,19 +124,19 @@ export function EntityTimeline({ entityType, entityId }: { entityType: EntityTyp
 
       <Card>
         <CardContent className="space-y-3">
-          <p className="text-sm font-medium">Log an activity</p>
+          <p className="text-sm font-medium">{t("timeline.logActivity")}</p>
           <div className="flex flex-wrap gap-2">
-            {LOGGABLE_TYPES.map((t) => (
+            {LOGGABLE_TYPES.map((type) => (
               <button
-                key={t.value}
-                onClick={() => setLogType(t.value)}
+                key={type}
+                onClick={() => setLogType(type)}
                 className={`rounded-full border px-3 py-1 text-xs font-medium ${
-                  logType === t.value
+                  logType === type
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border text-muted-foreground hover:bg-surface-muted"
                 }`}
               >
-                {t.label}
+                {tEnum("activity", type)}
               </button>
             ))}
           </div>
@@ -146,38 +144,39 @@ export function EntityTimeline({ entityType, entityId }: { entityType: EntityTyp
             rows={2}
             value={logBody}
             onChange={(e) => setLogBody(e.target.value)}
-            placeholder="What happened?"
+            placeholder={t("timeline.whatHappened")}
           />
           <div className="flex justify-end">
             <Button size="sm" variant="secondary" onClick={submitLog} loading={submitting} disabled={!logBody.trim()}>
-              Log activity
+              {t("timeline.logActivityButton")}
             </Button>
           </div>
         </CardContent>
       </Card>
 
       <div>
-        <p className="mb-3 text-sm font-semibold text-muted-foreground">Timeline</p>
+        <p className="mb-3 text-sm font-semibold text-muted-foreground">{t("timeline.title")}</p>
         {combined.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No activity yet.</p>
+          <p className="text-sm text-muted-foreground">{t("timeline.empty")}</p>
         ) : (
-          <ol className="space-y-4 border-l border-border pl-4">
+          <ol className="space-y-4 border-s border-border ps-4">
             {combined.map((item, idx) => {
               if (item.kind === "note") {
                 return (
                   <li key={`note-${item.note.id}`} className="relative">
-                    <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-primary" />
+                    <span className="absolute -start-[21px] top-1 h-2.5 w-2.5 rounded-full bg-primary" />
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="text-sm">{item.note.body}</p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Note by {item.note.author?.full_name ?? "Unknown"} · {formatDateTime(item.at)}
+                          {t("timeline.noteBy", { name: item.note.author?.full_name ?? t("common.unknown") })} ·{" "}
+                          {formatDateTime(item.at)}
                         </p>
                       </div>
                       <button
                         onClick={() => deleteNote(item.note.id)}
                         className="text-muted-foreground hover:text-red-500"
-                        aria-label="Delete note"
+                        aria-label={t("timeline.deleteNote")}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -188,13 +187,13 @@ export function EntityTimeline({ entityType, entityId }: { entityType: EntityTyp
               const Icon = ACTIVITY_ICON[item.activity.type];
               return (
                 <li key={`activity-${idx}-${item.activity.id}`} className="relative">
-                  <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-muted-foreground" />
+                  <span className="absolute -start-[21px] top-1 h-2.5 w-2.5 rounded-full bg-muted-foreground" />
                   <div className="flex items-start gap-2">
                     <Icon className="mt-0.5 h-3.5 w-3.5 text-muted-foreground" />
                     <div>
                       {item.activity.body && <p className="text-sm">{item.activity.body}</p>}
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {item.activity.creator?.full_name ?? "System"} · {formatDateTime(item.at)}
+                        {item.activity.creator?.full_name ?? t("common.system")} · {formatDateTime(item.at)}
                       </p>
                     </div>
                   </div>

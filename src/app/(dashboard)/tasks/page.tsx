@@ -17,8 +17,10 @@ import { formatDateTime } from "@/lib/utils";
 import { PRIORITY_LEVELS, TASK_STATUSES } from "@/types/database";
 import type { TaskWithRelations } from "@/types/api";
 import type { TaskInput } from "@/lib/validation/schemas";
+import { useI18n } from "@/lib/i18n/language-provider";
 
 export default function TasksPage() {
+  const { t, tEnum } = useI18n();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 300);
   const [page, setPage] = useState(1);
@@ -47,33 +49,37 @@ export default function TasksPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- columns mix value types (string, joined objects)
   const columns = useMemo<ColumnDef<TaskWithRelations, any>[]>(
     () => [
-      { accessorKey: "title", header: "Title", meta: { sortKey: "title" } },
+      { accessorKey: "title", header: t("field.title"), meta: { sortKey: "title" } },
       {
         accessorKey: "due_date",
-        header: "Due",
+        header: t("field.due"),
         meta: { sortKey: "due_date" },
         cell: ({ getValue }) => formatDateTime(getValue() as string),
       },
       {
         id: "assignee",
-        header: "Assigned to",
+        header: t("field.assignedTo"),
         cell: ({ row }) => row.original.assignee?.full_name ?? "—",
       },
       {
         accessorKey: "priority",
-        header: "Priority",
+        header: t("field.priority"),
         meta: { sortKey: "priority" },
-        cell: ({ getValue }) => <Badge tone={priorityTone(String(getValue()))}>{String(getValue())}</Badge>,
+        cell: ({ getValue }) => (
+          <Badge tone={priorityTone(String(getValue()))}>{tEnum("priority", String(getValue()))}</Badge>
+        ),
       },
       {
         accessorKey: "status",
-        header: "Status",
+        header: t("field.status"),
         meta: { sortKey: "status" },
-        cell: ({ getValue }) => <Badge tone={statusTone(String(getValue()))}>{String(getValue()).replace("_", " ")}</Badge>,
+        cell: ({ getValue }) => (
+          <Badge tone={statusTone(String(getValue()))}>{tEnum("taskStatus", String(getValue()))}</Badge>
+        ),
       },
       {
         id: "reminder",
-        header: "Reminder",
+        header: t("field.reminder"),
         cell: ({ row }) =>
           row.original.reminder_at ? (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -94,14 +100,14 @@ export default function TasksPage() {
                 setFormOpen(true);
               }}
               className="rounded-md p-1.5 text-muted-foreground hover:bg-surface-muted hover:text-foreground"
-              aria-label="Edit"
+              aria-label={t("common.edit")}
             >
               <Pencil className="h-4 w-4" />
             </button>
             <button
               onClick={() => setDeleting(row.original)}
               className="rounded-md p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
-              aria-label="Delete"
+              aria-label={t("common.delete")}
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -109,7 +115,7 @@ export default function TasksPage() {
         ),
       },
     ],
-    []
+    [t, tEnum]
   );
 
   function handleSortChange(key: string) {
@@ -129,8 +135,8 @@ export default function TasksPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold">Tasks</h1>
-          <p className="text-sm text-muted-foreground">Follow-ups, reminders, and to-dos.</p>
+          <h1 className="text-xl font-semibold">{t("tasks.title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("tasks.subtitle")}</p>
         </div>
         <Button
           onClick={() => {
@@ -138,7 +144,7 @@ export default function TasksPage() {
             setFormOpen(true);
           }}
         >
-          <Plus className="h-4 w-4" /> New task
+          <Plus className="h-4 w-4" /> {t("tasks.new")}
         </Button>
       </div>
 
@@ -146,37 +152,37 @@ export default function TasksPage() {
         <div className="space-y-3 border-b border-border p-4">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative max-w-xs flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search tasks…"
-                className="pl-9"
+                placeholder={t("tasks.search")}
+                className="ps-9"
               />
             </div>
             <Button variant="outline" size="sm" onClick={() => setShowFilters((s) => !s)}>
-              <SlidersHorizontal className="h-4 w-4" /> Filters
+              <SlidersHorizontal className="h-4 w-4" /> {t("common.filters")}
             </Button>
           </div>
           {showFilters && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-                <option value="">All statuses</option>
+                <option value="">{t("common.allStatuses")}</option>
                 {TASK_STATUSES.map((s) => (
-                  <option key={s} value={s}>{s.replace("_", " ")}</option>
+                  <option key={s} value={s}>{tEnum("taskStatus", s)}</option>
                 ))}
               </Select>
               <Select value={priority} onChange={(e) => { setPriority(e.target.value); setPage(1); }}>
-                <option value="">All priorities</option>
+                <option value="">{t("common.allPriorities")}</option>
                 {PRIORITY_LEVELS.map((p) => (
-                  <option key={p} value={p}>{p}</option>
+                  <option key={p} value={p}>{tEnum("priority", p)}</option>
                 ))}
               </Select>
               <Select value={assignedTo} onChange={(e) => { setAssignedTo(e.target.value); setPage(1); }}>
-                <option value="">All users</option>
+                <option value="">{t("common.allUsers")}</option>
                 {profilesData?.data.map((p) => (
                   <option key={p.id} value={p.id}>{p.full_name}</option>
                 ))}
@@ -188,7 +194,7 @@ export default function TasksPage() {
           columns={columns}
           data={data?.data ?? []}
           isLoading={isLoading}
-          emptyMessage="No tasks yet."
+          emptyMessage={t("tasks.empty")}
           sortBy={sortBy}
           sortOrder={sortOrder}
           onSortChange={handleSortChange}
@@ -212,8 +218,8 @@ export default function TasksPage() {
         onConfirm={() => {
           if (deleting) remove.mutate(deleting.id, { onSuccess: () => setDeleting(undefined) });
         }}
-        title="Delete task"
-        description={`Are you sure you want to delete "${deleting?.title}"? This cannot be undone.`}
+        title={t("tasks.delete")}
+        description={t("common.deleteConfirm", { name: deleting?.title ?? "" })}
         loading={remove.isPending}
       />
     </div>
